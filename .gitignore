@@ -1,0 +1,50 @@
+# Dependencies
+vendor/
+node_modules/
+composer.lock
+package-lock.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build artifacts
+build/
+dist/
+*.tar.gz
+*.zip
+
+# Logs
+*.log
+logs/
+
+# Testing
+.phpunit.result.cache
+coverage/
+.php_cs.cache
+.php-cs-fixer.cache
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Nextcloud specific
+appinfo/appinfo.php.bak
+*.bak
+
+# Temporary files
+tmp/
+temp/
+cache/
+
+# Documentation build
+docs/_build/

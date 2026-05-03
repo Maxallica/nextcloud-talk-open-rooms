@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>talk_open_rooms</id>
+    <name>Talk OpenRooms</name>
+    <summary>Discord-style persistent voice channels for Nextcloud Talk</summary>
+    <description>Transform any Talk conversation into a persistent voice channel. Users can join instantly without ringing, the channel stays active even when empty, and screen sharing is always available — just like Discord or TeamSpeak.</description>
+    <version>1.0.0</version>
+    <licence>agpl</licence>
+    <author>Max</author>
+    <namespace>TalkOpenRooms</namespace>
+    <category>communication</category>
+    <website>https://github.com/Maxallica/nextcloud-talk-open-rooms</website>
+    <bugs>https://github.com/Maxallica/nextcloud-talk-open-rooms/issues</bugs>
+    <repository type="git">https://github.com/Maxallica/nextcloud-talk-open-rooms.git</repository>
+    <screenshot>https://raw.githubusercontent.com/Maxallica/nextcloud-talk-open-rooms/main/screenshot.png</screenshot>
+    <dependencies>
+        <nextcloud min-version="27" max-version="33"/>
+        <app>spreed</app>
+    </dependencies>
+    <!-- Load our frontend JS on every Talk page -->
+    <js>
+        <file>src/open-rooms.js</file>
+    </js>
+    <background-jobs>
+        <job>OCA\TalkOpenRooms\BackgroundJob\KeepAliveJob</job>
+    </background-jobs>
+    <settings>
+        <admin>OCA\TalkOpenRooms\Settings\AdminSettings</admin>
+    </settings>
+</info>
