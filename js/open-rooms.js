@@ -255,7 +255,7 @@
     }
 
     function isTalkPage() {
-        return window.location.pathname.includes('/apps/spreed');
+        return window.location.pathname.includes('/call/');
     }
 
     function onTokenChange(token) {
