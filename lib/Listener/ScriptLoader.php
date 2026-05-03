@@ -28,11 +28,6 @@ class ScriptLoader implements IEventListener {
             return;
         }
 
-        // Only inject on full HTML pages, not AJAX/JSON responses
-        if (!$event->isLoggedIn()) {
-            return;
-        }
-
         Util::addScript('talk_open_rooms', 'open-rooms');
     }
 }

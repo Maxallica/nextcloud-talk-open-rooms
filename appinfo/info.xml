@@ -22,9 +22,6 @@
         Script injection into /apps/spreed/ is done via ScriptLoader listener
         (BeforeTemplateRenderedEvent) in Application.php.
     -->
-    <background-jobs>
-        <job>OCA\TalkOpenRooms\BackgroundJob\KeepAliveJob</job>
-    </background-jobs>
     <settings>
         <admin>OCA\TalkOpenRooms\Settings\AdminSettings</admin>
     </settings>

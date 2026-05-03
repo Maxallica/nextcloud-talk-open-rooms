@@ -10,7 +10,7 @@ Transform any Talk conversation into a persistent voice channel. Users can join 
 - **⚡ Instant Join** — Users auto-join the call immediately when entering the room
 - **🤫 Silent** — No ringing, no call notifications — seamless entry like Discord
 - **🟢 Live Status** — See who's in the room and if it's active
-- **💰 Resource Efficient** — Calls end when empty (no wasted CPU/RAM)
+- **🟢 Persistent** — Room can be opened instantly for camera/screen share even when alone
 - **🔒 E2EE Compatible** — Keys renegotiate on join (normal, secure behavior)
 
 ## How It Works
@@ -18,8 +18,7 @@ Transform any Talk conversation into a persistent voice channel. Users can join 
 1. **Moderator enables OpenRoom** on a conversation (click the 🔒 button)
 2. **Room gets a 🟢 badge** showing it's an OpenRoom
 3. **Anyone who enters** the room automatically joins the call
-4. **When everyone leaves**, the call ends normally (saves resources)
-5. **Next person enters** → auto-joins again, instantly
+4. **Room stays available** so the next join is instant (Discord-style)
 
 ## Installation
 
@@ -67,17 +66,13 @@ sudo -u www-data php occ maintenance:repair
 2. You'll see "Opening room..." briefly
 3. You're automatically in the call — no dialog, no ringing
 4. Start talking, share your screen, etc.
-5. When you leave, the call continues for others
-6. When everyone leaves, the call ends
+5. You can join anytime again; room remains persistent
 
 ## Admin Settings
 
 Go to **Settings → Talk → Talk OpenRooms** to configure:
 
-- **Default keepalive** (seconds) — How long to show "Opening..." after the last user leaves
-  - `0` = Always ready (room opens instantly even if empty)
-  - `300` = 5 minutes (default)
-  - Higher values give more time before the room "closes"
+- No keepalive tuning required in MVP. Persistent means persistent.
 
 ## Requirements
 

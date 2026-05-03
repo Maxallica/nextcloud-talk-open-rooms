@@ -30,7 +30,6 @@
         isOpenRoom: false,
         callActive: false,
         participantCount: 0,
-        emptySince: null,
         isJoining: false,
         pollTimer: null,
         joinRetryCount: 0,
@@ -302,7 +301,6 @@
         state.isOpenRoom = data.isOpenRoom;
         state.callActive = data.callActive;
         state.participantCount = data.participantCount ?? 0;
-        state.emptySince = data.emptySince;
 
         upsertBadge(state.isOpenRoom, state.participantCount, state.callActive);
 

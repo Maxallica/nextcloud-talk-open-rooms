@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace OCA\TalkOpenRooms\AppInfo;
 
-use OCA\TalkOpenRooms\Listener\CallEndedListener;
 use OCA\TalkOpenRooms\Listener\ScriptLoader;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -36,11 +35,6 @@ class Application extends App implements IBootstrap {
             ScriptLoader::class,
         );
 
-        // Record empty_since when a persistent room's call ends
-        $context->registerEventListener(
-            \OCA\Spreed\Events\CallEndedEvent::class,
-            CallEndedListener::class,
-        );
     }
 
     public function boot(IBootContext $context): void {}

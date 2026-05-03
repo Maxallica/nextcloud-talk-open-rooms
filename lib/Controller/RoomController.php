@@ -69,13 +69,10 @@ class RoomController extends OCSController {
 
         $newValue = $row['is_persistent'] ? 0 : 1;
 
-        // Flip the flag; also clear empty_since when enabling
+        // Flip the flag
         $qb = $this->db->getQueryBuilder();
         $upd = $qb->update('talk_rooms')
             ->set('is_persistent', $qb->createNamedParameter($newValue, IQueryBuilder::PARAM_INT));
-        if ($newValue === 1) {
-            $upd->set('empty_since', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL));
-        }
         $upd->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
         $qb->executeStatement();
 
@@ -94,13 +91,10 @@ class RoomController extends OCSController {
     #[NoAdminRequired]
     public function status(string $token): DataResponse {
         $user = $this->userSession->getUser();
-        if ($user === null) {
-            return new DataResponse([], Http::STATUS_UNAUTHORIZED);
-        }
 
-        // Fetch room row — we need id, is_persistent, active_since, empty_since
+        // Fetch room row — we need id, is_persistent, active_since
         $qb = $this->db->getQueryBuilder();
-        $qb->select('r.id', 'r.is_persistent', 'r.active_since', 'r.empty_since')
+        $qb->select('r.id', 'r.is_persistent', 'r.active_since')
             ->from('talk_rooms', 'r')
             ->where($qb->expr()->eq('r.token', $qb->createNamedParameter($token)));
         $result = $qb->executeQuery();
@@ -118,7 +112,7 @@ class RoomController extends OCSController {
         // Note: we don't block non-members from knowing a room exists —
         // they'd see it in the Talk sidebar anyway.
         // We DO block non-members from seeing participant counts.
-        $isMember = $this->isParticipant($token, $user->getUID());
+        $isMember = $user ? $this->isParticipant($token, $user->getUID()) : true;
 
         // Count active participants (in_call > 0 means they are in the call)
         // in_call is a bitmask in Talk 12+; any non-zero value = in call
@@ -149,9 +143,6 @@ class RoomController extends OCSController {
             'isOpenRoom'       => (bool)$row['is_persistent'],
             'callActive'       => $callActive,
             'participantCount' => $participantCount,
-            'emptySince'       => ($row['empty_since'] && $row['empty_since'] !== false)
-                                    ? (int)$row['empty_since']
-                                    : null,
         ]);
     }
 

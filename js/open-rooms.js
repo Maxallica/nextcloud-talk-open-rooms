@@ -243,11 +243,12 @@
     // ── Navigation ───────────────────────────────────────────────────────────
 
     function getToken() {
-        // Talk uses hash routing: /apps/spreed/#/TOKEN
+        const callPath = window.location.pathname.match(/\/call\/([a-zA-Z0-9_-]{8,})/);
+        if (callPath) return callPath[1];
+
         const hash = window.location.hash.match(/^#\/([a-zA-Z0-9_-]{8,})/);
         if (hash) return hash[1];
 
-        // Some versions use the pathname: /apps/spreed/TOKEN
         const path = window.location.pathname.match(/\/apps\/spreed\/([a-zA-Z0-9_-]{8,})/);
         if (path) return path[1];
 
@@ -255,7 +256,7 @@
     }
 
     function isTalkPage() {
-        return window.location.pathname.includes('/call/');
+        return window.location.pathname.includes('/call/') || window.location.pathname.includes('/apps/spreed');
     }
 
     function onTokenChange(token) {
