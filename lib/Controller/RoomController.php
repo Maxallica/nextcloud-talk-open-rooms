@@ -95,12 +95,14 @@ class RoomController extends OCSController {
             return new DataResponse([], Http::STATUS_NOT_FOUND);
         }
 
+        // Count active participants in the call
         $qb = $this->db->getQueryBuilder();
         $qb->selectAlias($qb->func()->count('*'), 'cnt')
-            ->from('talk_participants', 'p')
-            ->join('p', 'talk_rooms', 'r', $qb->expr()->eq('p.room_id', 'r.id'))
+            ->from('talk_sessions', 's')
+            ->join('s', 'talk_attendees', 'a', $qb->expr()->eq('s.attendee_id', 'a.id'))
+            ->join('a', 'talk_rooms', 'r', $qb->expr()->eq('a.room_id', 'r.id'))
             ->where($qb->expr()->eq('r.token', $qb->createNamedParameter($token)))
-            ->andWhere($qb->expr()->gt('p.in_call', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)));
+            ->andWhere($qb->expr()->gt('s.in_call', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)));
         $countResult = $qb->executeQuery();
         $countRow = $countResult->fetch();
         $countResult->closeCursor();
@@ -117,11 +119,12 @@ class RoomController extends OCSController {
     private function isModerator(string $token, string $userId): bool {
         $qb = $this->db->getQueryBuilder();
         $qb->selectAlias($qb->func()->count('*'), 'cnt')
-            ->from('talk_participants', 'p')
-            ->join('p', 'talk_rooms', 'r', $qb->expr()->eq('p.room_id', 'r.id'))
+            ->from('talk_attendees', 'a')
+            ->join('a', 'talk_rooms', 'r', $qb->expr()->eq('a.room_id', 'r.id'))
             ->where($qb->expr()->eq('r.token', $qb->createNamedParameter($token)))
-            ->andWhere($qb->expr()->eq('p.user_id', $qb->createNamedParameter($userId)))
-            ->andWhere($qb->expr()->in('p.participant_type',
+            ->andWhere($qb->expr()->eq('a.actor_id', $qb->createNamedParameter($userId)))
+            ->andWhere($qb->expr()->eq('a.actor_type', $qb->createNamedParameter('users')))
+            ->andWhere($qb->expr()->in('a.participant_type',
                 $qb->createNamedParameter([1, 2, 6], IQueryBuilder::PARAM_INT_ARRAY)));
         $result = $qb->executeQuery();
         $row = $result->fetch();
@@ -132,10 +135,11 @@ class RoomController extends OCSController {
     private function isParticipant(string $token, string $userId): bool {
         $qb = $this->db->getQueryBuilder();
         $qb->selectAlias($qb->func()->count('*'), 'cnt')
-            ->from('talk_participants', 'p')
-            ->join('p', 'talk_rooms', 'r', $qb->expr()->eq('p.room_id', 'r.id'))
+            ->from('talk_attendees', 'a')
+            ->join('a', 'talk_rooms', 'r', $qb->expr()->eq('a.room_id', 'r.id'))
             ->where($qb->expr()->eq('r.token', $qb->createNamedParameter($token)))
-            ->andWhere($qb->expr()->eq('p.user_id', $qb->createNamedParameter($userId)));
+            ->andWhere($qb->expr()->eq('a.actor_id', $qb->createNamedParameter($userId)))
+            ->andWhere($qb->expr()->eq('a.actor_type', $qb->createNamedParameter('users')));
         $result = $qb->executeQuery();
         $row = $result->fetch();
         $result->closeCursor();
