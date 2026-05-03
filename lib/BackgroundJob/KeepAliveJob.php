@@ -10,13 +10,8 @@ use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
- * Cleanup job for Talk OpenRooms.
- * 
- * Runs every 60 seconds to clear stale empty_since timestamps
- * from persistent rooms that have passed their keepalive timeout.
- * 
- * Note: We don't need to actively manage calls — the call ends naturally
- * when the last person leaves, and auto-join handles reconnection.
+ * Runs every 60 seconds.
+ * Clears stale empty_since timestamps once the keepalive window has elapsed.
  */
 class KeepAliveJob extends TimedJob {
     public function __construct(
@@ -31,7 +26,6 @@ class KeepAliveJob extends TimedJob {
     protected function run(mixed $argument): void {
         $now = time();
 
-        // Find persistent rooms that have been empty longer than their timeout
         $qb = $this->db->getQueryBuilder();
         $qb->select('id', 'token', 'keepalive_seconds', 'empty_since')
             ->from('talk_rooms')
@@ -39,29 +33,28 @@ class KeepAliveJob extends TimedJob {
             ->andWhere($qb->expr()->isNotNull('empty_since'));
 
         $result = $qb->executeQuery();
-        $rows = $result->fetchAll();
+        $rows   = $result->fetchAll();
         $result->closeCursor();
 
         foreach ($rows as $row) {
             $keepalive = (int)$row['keepalive_seconds'];
-            $emptySince = (int)$row['empty_since'];
-
-            // keepalive=0 means indefinite — skip
             if ($keepalive === 0) {
-                continue;
+                continue; // 0 = indefinite, never auto-close
             }
 
-            $emptyFor = $now - $emptySince;
+            $emptyFor = $now - (int)$row['empty_since'];
             if ($emptyFor >= $keepalive) {
-                // Timeout elapsed — clear the timestamp
                 $upd = $this->db->getQueryBuilder();
                 $upd->update('talk_rooms')
                     ->set('empty_since', $upd->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
-                    ->where($upd->expr()->eq('id', $upd->createNamedParameter($row['id'], IQueryBuilder::PARAM_INT)));
+                    ->where($upd->expr()->eq(
+                        'id',
+                        $upd->createNamedParameter((int)$row['id'], IQueryBuilder::PARAM_INT)
+                    ));
                 $upd->executeStatement();
 
                 $this->logger->debug(
-                    'TalkOpenRooms: room {token} keepalive timeout ({sec}s), cleared.',
+                    'TalkOpenRooms: {token} keepalive timeout ({sec}s) — cleared',
                     ['token' => $row['token'], 'sec' => $keepalive]
                 );
             }

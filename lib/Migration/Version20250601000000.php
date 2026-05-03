@@ -10,12 +10,10 @@ use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
- * Adds columns to talk_rooms for OpenRooms support:
- *
- *   is_persistent      — 0/1 flag, marks room as an OpenRoom
- *   keepalive_seconds  — seconds before room is considered "closed" after last user leaves
- *                        (0 = never closes, default 300 = 5 minutes)
- *   empty_since        — unix timestamp of when the room last became empty
+ * Adds 3 columns to talk_rooms:
+ *   is_persistent      SMALLINT  default 0  — OpenRoom flag
+ *   keepalive_seconds  INT       default 300 — seconds before "closing" after last user leaves (0=∞)
+ *   empty_since        BIGINT    nullable    — unix ts when room last became empty
  */
 class Version20250601000000 extends SimpleMigrationStep {
     public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -30,8 +28,8 @@ class Version20250601000000 extends SimpleMigrationStep {
 
         if (!$table->hasColumn('is_persistent')) {
             $table->addColumn('is_persistent', Types::SMALLINT, [
-                'notnull' => true,
-                'default' => 0,
+                'notnull'  => true,
+                'default'  => 0,
                 'unsigned' => true,
             ]);
         }

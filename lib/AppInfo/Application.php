@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace OCA\TalkOpenRooms\AppInfo;
 
 use OCA\TalkOpenRooms\Listener\CallEndedListener;
+use OCA\TalkOpenRooms\Listener\ScriptLoader;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 
 /**
  * Entry point for Talk OpenRooms.
@@ -26,11 +28,15 @@ class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
-        // We don't need to intercept call ending — we let calls end normally
-        // to save server resources. Instead, we handle auto-join on the frontend.
-        // 
-        // This listener is kept for future extensibility (e.g., if we want to
-        // show a "room is opening..." state before auto-join).
+        // Inject open-rooms.js on EVERY Nextcloud page (including /apps/spreed/).
+        // The <js> tag in info.xml only loads on this app's own pages,
+        // so we use BeforeTemplateRenderedEvent instead.
+        $context->registerEventListener(
+            BeforeTemplateRenderedEvent::class,
+            ScriptLoader::class,
+        );
+
+        // Record empty_since when a persistent room's call ends
         $context->registerEventListener(
             \OCA\Spreed\Events\CallEndedEvent::class,
             CallEndedListener::class,

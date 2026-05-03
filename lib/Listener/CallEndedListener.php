@@ -4,20 +4,16 @@ declare(strict_types=1);
 namespace OCA\TalkOpenRooms\Listener;
 
 use OCA\Spreed\Events\CallEndedEvent;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
- * Listens to CallEndedEvent for persistent rooms.
- * 
- * When a call ends in a persistent room (last person left), we update the
- * empty_since timestamp so the frontend knows the room needs to "open" 
- * (auto-join) when the next person enters.
- * 
- * The call ends normally to save server resources (CPU, RAM, bandwidth).
- * The next person to enter will auto-join without seeing a "Start call" dialog.
+ * When Talk ends a call (last participant left), record empty_since on
+ * persistent rooms so the frontend knows to auto-open on next entry.
+ * We let the call end normally — no resources wasted.
  */
 class CallEndedListener implements IEventListener {
     public function __construct(
@@ -30,33 +26,27 @@ class CallEndedListener implements IEventListener {
             return;
         }
 
-        $room = $event->getRoom();
-        $token = $room->getToken();
+        $token = $event->getRoom()->getToken();
 
-        // Check if this is a persistent room
         $qb = $this->db->getQueryBuilder();
         $qb->select('is_persistent')
             ->from('talk_rooms')
             ->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
 
         $result = $qb->executeQuery();
-        $row = $result->fetch();
+        $row    = $result->fetch();
         $result->closeCursor();
 
         if (!$row || empty($row['is_persistent'])) {
-            return; // Normal room — nothing to do
+            return;
         }
 
-        // Mark when the room became empty so frontend knows to auto-open
-        $this->markEmptySince($token);
-        $this->logger->debug('OpenRoom {token}: call ended, marked as empty', ['token' => $token]);
-    }
+        $upd = $this->db->getQueryBuilder();
+        $upd->update('talk_rooms')
+            ->set('empty_since', $upd->createNamedParameter(time(), IQueryBuilder::PARAM_INT))
+            ->where($upd->expr()->eq('token', $upd->createNamedParameter($token)));
+        $upd->executeStatement();
 
-    private function markEmptySince(string $token): void {
-        $qb = $this->db->getQueryBuilder();
-        $qb->update('talk_rooms')
-            ->set('empty_since', $qb->createNamedParameter(time(), \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT))
-            ->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
-        $qb->executeStatement();
+        $this->logger->debug('TalkOpenRooms: {token} call ended, marked empty', ['token' => $token]);
     }
 }
